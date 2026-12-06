@@ -27,49 +27,52 @@ A 12/24 V battery pack, with a buck converter down to the 5 V the Pi needs. The 
 flowchart LR
     BAT["12V/24V battery"]
     BUCK["5V buck converter"]
-    BAT -- "12V IN" --> BUCK
-    BUCK -- "5V OUT" --> PI["Raspberry Pi 4<br/>GPIO header"]
+    PI["Raspberry Pi 4 GPIO header"]
+    BUZ["Buzzer +"]
+    BAT -->|"12V IN"| BUCK
+    BUCK -->|"5V OUT"| PI
+    PI -->|"pin 32 / BCM 12"| BUZ
 
-    PI -- "pin 32 / BCM 12" --> BUZ["Buzzer +"]
-
-    subgraph A["Left motor driver"]
+    subgraph LEFT ["Left motor driver"]
         LEN_A["L_EN"]
         REN_A["R_EN"]
         LPWM_A["LPWM"]
         RPWM_A["RPWM"]
-        MODA["BTS7960<br/>module A"]
+        MODA["BTS7960 module A"]
     end
 
-    PI -- "pin 15 / BCM 22" --> LEN_A
-    PI -- "pin 13 / BCM 27" --> REN_A
-    PI -- "pin 12 / BCM 18" --> LPWM_A
-    PI -- "pin 11 / BCM 17" --> RPWM_A
-    LEN_A --> MODA
-    REN_A --> MODA
-    LPWM_A --> MODA
-    RPWM_A --> MODA
-
-    subgraph B["Right motor driver"]
+    subgraph RIGHT ["Right motor driver"]
         LEN_B["L_EN"]
         REN_B["R_EN"]
         LPWM_B["LPWM"]
         RPWM_B["RPWM"]
-        MODB["BTS7960<br/>module B"]
+        MODB["BTS7960 module B"]
     end
 
-    PI -- "pin 24 / BCM 8" --> LEN_B
-    PI -- "pin 22 / BCM 25" --> REN_B
-    PI -- "pin 18 / BCM 24" --> LPWM_B
-    PI -- "pin 16 / BCM 23" --> RPWM_B
+    PI -->|"pin 15 / BCM 22"| LEN_A
+    PI -->|"pin 13 / BCM 27"| REN_A
+    PI -->|"pin 12 / BCM 18"| LPWM_A
+    PI -->|"pin 11 / BCM 17"| RPWM_A
+    PI -->|"pin 24 / BCM 8"| LEN_B
+    PI -->|"pin 22 / BCM 25"| REN_B
+    PI -->|"pin 18 / BCM 24"| LPWM_B
+    PI -->|"pin 16 / BCM 23"| RPWM_B
+
+    LEN_A --> MODA
+    REN_A --> MODA
+    LPWM_A --> MODA
+    RPWM_A --> MODA
     LEN_B --> MODB
     REN_B --> MODB
     LPWM_B --> MODB
     RPWM_B --> MODB
 
-    BAT -- "B+ / B-" --> MODA
-    BAT -- "B+ / B-" --> MODB
-    MODA -- "M+ / M-" --> MOTA["Left motor"]
-    MODB -- "M+ / M-" --> MOTB["Right motor"]
+    MOTA["Left motor"]
+    MOTB["Right motor"]
+    BAT -->|"B+ / B-"| MODA
+    BAT -->|"B+ / B-"| MODB
+    MODA -->|"M+ / M-"| MOTA
+    MODB -->|"M+ / M-"| MOTB
 ```
 
 | Header pin | BCM | Signal | Goes to |
