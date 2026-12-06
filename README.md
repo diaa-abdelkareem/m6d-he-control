@@ -2,25 +2,48 @@
 
 **An AI-based smart wheelchair driven by head movement and voice commands.**
 
-Graduation project, Electronics and Communications Engineering, Future Higher Institute of Engineering, academic year 2025-2026. Built by a team of seven students.
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![MediaPipe](https://img.shields.io/badge/MediaPipe-face%20tracking-0097A7)](https://developers.google.com/mediapipe)
+[![Vosk](https://img.shields.io/badge/Vosk-offline%20speech-4B8BBE)](https://alphacephei.com/vosk/)
+[![OpenCV](https://img.shields.io/badge/OpenCV-4.x-5C3EE8?logo=opencv&logoColor=white)](https://opencv.org/)
+[![Status](https://img.shields.io/badge/status-showcase-6e7781)](#status)
+[![Source](https://img.shields.io/badge/full%20source-with%20the%20team-lightgrey)](#what-is-not-here)
 
-> **This is a showcase repository, not the full source.** It holds a short summary, a few annotated excerpts from the code, and notes on the hardware and design. The complete source and the thesis stay with the team. Nothing here is a runnable program on its own.
+Graduation project · Electronics and Communications Engineering · Future Higher Institute of Engineering · academic year 2025-2026
+
+> **This is a showcase repository, not the full source.** It holds a short summary, a few annotated excerpts from the code, and notes on the design and the hardware. The complete source and the thesis stay with the team.
+
+## Contents
+
+- [What it does](#what-it-does)
+- [Architecture](#architecture)
+- [Modules](#modules)
+- [Code excerpts](#code-excerpts)
+- [Design decisions](#design-decisions)
+- [Hardware](#hardware)
+- [What is not here](#what-is-not-here)
+- [Project and credits](#project-and-credits)
+- [Status](#status)
 
 ## What it does
 
-The chair is driven by two independent input paths that share one on-screen interface:
+A powered wheelchair assumes the user can hold and steer a joystick. For a person with no limb movement that is not available. This project replaces the joystick with two inputs that need only the head and the voice, and puts a screen interface in between so the user always sees what is about to happen.
 
-- **Head control.** A camera watches the user's head. The angle of the face becomes cursor movement on screen, smoothed so it does not jitter.
-- **Voice control.** Offline speech recognition, so it works without a network, understands a fixed set of commands: move, stop, lock, open settings, switch inputs.
+- **Head control.** A camera watches the head. The angle of the face becomes cursor movement on screen, smoothed so it does not jitter.
+- **Voice control.** Offline speech recognition, so it works with no network. A fixed command set: move, stop, lock, open settings, switch inputs.
 - **HUD.** A full-screen interface with large buttons. The cursor is pulled toward a button as it approaches, and a dwell timer activates it without a click.
 - **Road view.** A second camera feeds the road into the corner of the HUD, so the user can see where they are going while looking at the buttons.
 - **Safety interlock.** Head and voice cannot both be switched off, and a voice command takes priority over head hover for a short window.
 
-The point of the project is a chair that a person with no limb movement can operate alone, built on a low budget.
+## Architecture
 
-## How the pieces fit
+![Software architecture](assets/architecture.svg)
 
-| File | What it does |
+Both inputs end in the same place: the HUD issues the command, so the chair behaves the same whichever input the user reaches for, and the two inputs can guard each other.
+
+## Modules
+
+| File | Responsibility |
 |---|---|
 | `app.py` | Entry point. Reads the camera settings, starts the tracking engine, launches the road camera as a separate process, then opens the HUD. |
 | `TrackingEngine.py` | MediaPipe face landmarks to head orientation, head orientation to screen coordinates, with magnetic snapping near buttons. |
@@ -30,33 +53,47 @@ The point of the project is a chair that a person with no limb movement can oper
 | `RoadCam.py` | The road camera process, kept separate so it cannot slow the HUD. |
 | `settings.json`, `voice_commands.json` | Runtime settings and the voice vocabulary. |
 
-More detail in [HOW-IT-WORKS.md](HOW-IT-WORKS.md) and [HARDWARE.md](HARDWARE.md).
-
 ## Code excerpts
 
-Six short, annotated pieces, chosen to show how the system is put together. They are excerpts, not whole files, and about 15 percent of the code: [CODE-EXCERPTS.md](CODE-EXCERPTS.md).
+Six annotated pieces, about 220 lines out of roughly 1,460 in the full source. They show decisions, not a runnable program.
 
-1. Startup and the two-process split
-2. Head landmarks to a cursor on screen
-3. Why the cursor does not shake
-4. Offline voice commands
-5. The safety interlock
-6. The road camera as its own process
+| # | Excerpt | What it shows |
+|---|---|---|
+| 1 | [Startup and the two-process split](excerpts/01-startup-and-process-split.md) | Settings, engine start, and why the road camera is a child process |
+| 2 | [Head landmarks to a cursor](excerpts/02-head-tracking-to-cursor.md) | Four landmarks, a cross product, yaw and pitch, screen mapping |
+| 3 | [One Euro smoothing](excerpts/03-one-euro-smoothing.md) | The filter that keeps the cursor steady and still responsive |
+| 4 | [Offline voice commands](excerpts/04-voice-command-matching.md) | Vosk on a thread, 0.1 s blocks, longest-first matching |
+| 5 | [The safety interlock](excerpts/05-safety-interlock.md) | Two inputs that cannot both be disabled |
+| 6 | [The road camera process](excerpts/06-road-camera-process.md) | Low priority, capped resolution, restartable |
 
-## Stack
+## Design decisions
 
-Python 3 · MediaPipe · OpenCV · Vosk · NumPy · tkinter · pyautogui · sounddevice
+Four choices carry most of the design, each with the reasoning in [docs/how-it-works.md](docs/how-it-works.md):
+
+- The road camera runs as its own process, because a second capture device in the UI process starved the interface.
+- Smoothing uses a One Euro filter rather than a moving average, so the cursor is steady when the head is still and quick when it moves.
+- Buttons are magnetic and fire on dwell, because there is no hand to press anything.
+- The control loop has a watchdog, and the tracking thread is pinned, so a stall cannot leave the chair moving.
 
 ## Hardware
 
-Raspberry Pi 4 Model B, an Arduino board for the low-level motor work, two BTS7960 motor drivers, a 12/24 V battery with a buck converter, two cameras. See [HARDWARE.md](HARDWARE.md).
+Raspberry Pi 4 Model B, an Arduino board for motor timing, two BTS7960 H-bridge drivers, two DC motors, a 12/24 V battery with a buck converter, and two cameras. Details, including what the thesis justifies and what it does not, are in [docs/hardware.md](docs/hardware.md).
+
+## What is not here
+
+- The Raspberry Pi and Arduino side, and the motor driver code.
+- The Flask/Socket.IO web remote.
+- The mechanical CAD and the enclosure.
+- The thesis, and the full source.
+
+The team keeps all of it. Nothing in this repository is a runnable program.
+
+## Project and credits
+
+A team project by seven students of the Electronics and Communications Engineering department, supervised by Dr. Doaa Gad and Eng. Arwa Mohamed. Teammates are credited by name once each of them agrees to it.
+
+**My role:** the control part.
 
 ## Status
 
-Showcase. The team keeps the full source and the thesis; this repository is here to show what was built and how it was reasoned about.
-
-## Credits
-
-Team project of seven students, supervised by Dr. Doaa Gad and Eng. Arwa Mohamed. Contributor names are added with each person's agreement.
-
-**My role:** the control part.
+Showcase, and a snapshot rather than a maintained project. The code is the team's; no reuse licence is granted.
