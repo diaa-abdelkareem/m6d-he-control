@@ -1,0 +1,7 @@
+# Vosk speech model: hundreds of MB, download it separately
+model/
+vosk-model-*/
+
+# Python
+__pycache__/
+*.pyc
