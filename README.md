@@ -11,11 +11,16 @@
 
 Graduation project · Electronics and Communications Engineering · Future Higher Institute of Engineering · academic year 2025-2026
 
+<p align="center">
+  <img src="assets/IMG_9513.jpeg" width="420" alt="M6D HE-Control: the wheelchair with its screen and control box">
+</p>
+
 > **This is a showcase repository, not the full source.** It holds a short summary, a few annotated excerpts from the code, and notes on the design and the hardware. The complete source and the thesis stay with the team.
 
 ## Contents
 
 - [What it does](#what-it-does)
+- [Demo](#demo)
 - [Architecture](#architecture)
 - [Modules](#modules)
 - [Code excerpts](#code-excerpts)
@@ -34,6 +39,12 @@ A powered wheelchair assumes the user can hold and steer a joystick. For a perso
 - **HUD.** A full-screen interface with large buttons. The cursor is pulled toward a button as it approaches, and a dwell timer activates it without a click.
 - **Road view.** A second camera feeds the road into the corner of the HUD, so the user can see where they are going while looking at the buttons.
 - **Safety interlock.** Head and voice cannot both be switched off, and a voice command takes priority over head hover for a short window.
+
+## Demo
+
+[The outdoor driving demo](assets/8789280670896906844.mp4) (MP4, 1.5 MB)
+
+The chair driving outdoors under head control, with the screen mounted in front of the rider.
 
 ## Architecture
 
@@ -78,6 +89,11 @@ Four choices carry most of the design, each with the reasoning in [docs/how-it-w
 ## Hardware
 
 Raspberry Pi 4 Model B, an Arduino board for motor timing, two BTS7960 H-bridge drivers, two DC motors, a 12/24 V battery with a buck converter, and two cameras. Details, including what the thesis justifies and what it does not, are in [docs/hardware.md](docs/hardware.md). The wiring, pin by pin, is drawn in [docs/hardware.md](docs/hardware.md#wiring-pin-by-pin).
+
+<p align="center">
+  <img src="assets/IMG_9514.jpeg" width="360" alt="Inside the control box: Raspberry Pi, two BTS7960 motor drivers and the buck converter">
+  <img src="assets/75a23e08-d776-4333-b675-809914467929.jpeg" width="360" alt="Wiring diagram: battery, buck converter, GPIO controller and the two BTS7960 modules">
+</p>
 
 ## What is not here
 
