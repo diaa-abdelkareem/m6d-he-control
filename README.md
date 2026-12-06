@@ -77,7 +77,7 @@ Four choices carry most of the design, each with the reasoning in [docs/how-it-w
 
 ## Hardware
 
-Raspberry Pi 4 Model B, an Arduino board for motor timing, two BTS7960 H-bridge drivers, two DC motors, a 12/24 V battery with a buck converter, and two cameras. Details, including what the thesis justifies and what it does not, are in [docs/hardware.md](docs/hardware.md).
+Raspberry Pi 4 Model B, an Arduino board for motor timing, two BTS7960 H-bridge drivers, two DC motors, a 12/24 V battery with a buck converter, and two cameras. Details, including what the thesis justifies and what it does not, are in [docs/hardware.md](docs/hardware.md). The wiring, pin by pin, is drawn in [docs/hardware.md](docs/hardware.md#wiring-pin-by-pin).
 
 ## What is not here
 
